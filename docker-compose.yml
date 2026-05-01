@@ -16,35 +16,20 @@ services:
       retries: 5
       start_period: 30s
     networks:
-      - bankapp-net
+      - bankapp-net 
 
   ollama:
-    image: ollama/ollama
-    container_name: bankapp-ollama
+    image: ollama/ollama:latest
+    container_name: ollama
+    restart: unless-stopped
     ports:
-      - "11434:11434"
+      - "11435:11434"
     volumes:
-      - ollama-data:/root/.ollama
-    healthcheck:
-      test: ["CMD", "ollama", "list"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - bankapp-net
-
-  ollama-pull-model:
-    image: ollama/ollama
-    container_name: ollama-pull-model
-    environment:
-      - OLLAMA_HOST=ollama
-    volumes:
-      - ollama-data:/root/.ollama
+      - ollama-data:/root/.ollama  
     depends_on:
-      ollama:
-        condition: service_healthy
-    entrypoint: /bin/sh
-    command: -c "ollama pull tinyllama"
+       - bankapp
+   
+
     networks:
       - bankapp-net
 
@@ -63,10 +48,12 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      ollama-pull-model:
-        condition: service_completed_successfully
+     
     networks:
       - bankapp-net
+
+  
+   
 
 volumes:
   mysql-data:
@@ -75,3 +62,6 @@ volumes:
 networks:
   bankapp-net:
     driver: bridge
+  
+  
+
